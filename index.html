@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>국민성장펀드 투자 최적화 대시보드</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans KR', sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    color: #333;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+  }
+  h1 {
+    color: #2c3e50;
+    margin-bottom: 8px;
+    font-size: 28px;
+  }
+  .subtitle {
+    color: #7f8c8d;
+    margin-bottom: 30px;
+    font-size: 14px;
+  }
+  .section {
+    background: #f8f9fa;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #2c3e50;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .input-group {
+    margin-bottom: 16px;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    color: #555;
+    margin-bottom: 8px;
+    font-size: 14px;
+  }
+  .input-wrapper {
+    position: relative;
+  }
+  input[type="number"], input[type="range"] {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 16px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    transition: border-color 0.2s;
+  }
+  input[type="number"]:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+  .unit {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #888;
+    pointer-events: none;
+  }
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .result-card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+  }
+  .result-label {
+    font-size: 12px;
+    color: #7f8c8d;
+    margin-bottom: 6px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .result-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: #2c3e50;
+  }
+  .result-value.positive {
+    color: #27ae60;
+  }
+  .result-value.warning {
+    color: #e67e22;
+  }
+  .result-sub {
+    font-size: 12px;
+    color: #95a5a6;
+    margin-top: 4px;
+  }
+  .recommendation {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 24px;
+    border-radius: 12px;
+    margin-top: 20px;
+  }
+  .recommendation h3 {
+    margin-bottom: 12px;
+    font-size: 18px;
+  }
+  .recommendation p {
+    line-height: 1.6;
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+  .bracket-info {
+    background: #fff3cd;
+    border-left: 4px solid #ffc107;
+    padding: 12px 16px;
+    border-radius: 6px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: #856404;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+    font-size: 14px;
+  }
+  th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+  }
+  th {
+    background: #ecf0f1;
+    font-weight: 600;
+    color: #2c3e50;
+  }
+  .highlight-row {
+    background: #e8f5e9;
+    font-weight: 600;
+  }
+  .footer-note {
+    text-align: center;
+    color: #95a5a6;
+    font-size: 12px;
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>🕵️‍♀️ 국민성장펀드 투자 최적화 대시보드</h1>
+  <p class="subtitle">라오니의 소득에 맞춰 최적 투자금액과 절세효과를 계산해드립니다</p>
+
+  <!-- 입력 -->
+  <div class="section">
+    <div class="section-title">📝 입력 정보</div>
+    <div class="input-group">
+      <label>연 총급여 (만원)</label>
+      <div class="input-wrapper">
+        <input type="number" id="salary" value="5000" min="0" step="100">
+        <span class="unit">만원</span>
+      </div>
+    </div>
+    <div class="input-group">
+      <label>연간 투자 예정 금액 (만원)</label>
+      <div class="input-wrapper">
+        <input type="number" id="investment" value="1500" min="0" max="4000" step="100">
+        <span class="unit">만원</span>
+      </div>
+      <small style="color:#888;">※ 5년 누적 최대 2억원 (연 평균 4,000만원)</small>
+    </div>
+  </div>
+
+  <!-- 공제율 안내 -->
+  <div class="section">
+    <div class="section-title">📊 적용 공제율</div>
+    <table>
+      <thead>
+        <tr><th>총급여 구간</th><th>공제율</th><th>적용 여부</th></tr>
+      </thead>
+      <tbody id="bracketTable">
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 결과 -->
+  <div class="section">
+    <div class="section-title">💰 절세 효과 (연간)</div>
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="result-label">소득공제액</div>
+        <div class="result-value positive" id="deduction">-</div>
+        <div class="result-sub" id="deductionRate">-</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">한계세율</div>
+        <div class="result-value" id="marginalRate">-</div>
+        <div class="result-sub">지방세 포함</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">절세액 (환급액)</div>
+        <div class="result-value positive" id="taxSaving">-</div>
+        <div class="result-sub">= 소득공제 × 한계세율</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">실효 수익률</div>
+        <div class="result-value positive" id="effectiveReturn">-</div>
+        <div class="result-sub">절세액 / 투자금</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3년 누적 -->
+  <div class="section">
+    <div class="section-title">📈 3년 보유 시나리오</div>
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="result-label">3년 누적 투자</div>
+        <div class="result-value" id="total3y">-</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">3년 누적 절세</div>
+        <div class="result-value positive" id="totalSaving3y">-</div>
+      </div>
+      <div class="result-card">
+        <div class="result-label">투자대비 절세율</div>
+        <div class="result-value positive" id="savingRatio3y">-</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 추천 -->
+  <div class="recommendation" id="recommendation">
+    <h3>💡 라오니를 위한 추천</h3>
+    <p id="recoText">계산 중...</p>
+  </div>
+
+  <div class="bracket-info">
+    ⚠️ <strong>주의:</strong> 3년 이내 해지 시 받은 환급금 전액 추징됩니다. 반드시 3년 이상 묶일 수 있는 여유자금으로만 투자하세요.
+  </div>
+
+  <p class="footer-note">
+    ※ 한계세율은 근로소득공제·인적공제 등 일반적 가정 기준 추정치입니다. 실제는 개인 상황에 따라 다릅니다.<br>
+    배당소득 9.9% 분리과세는 5년 만기 보유 시 추가 적용됩니다.
+  </p>
+</div>
+
+<script>
+  // 한국 종합소득세 누진세율 (2026, 지방세 10% 포함)
+  // 과세표준 기준 한계세율
+  const taxBrackets = [
+    { limit: 1400, rate: 6.6 },
+    { limit: 5000, rate: 16.5 },
+    { limit: 8800, rate: 26.4 },
+    { limit: 15000, rate: 38.5 },
+    { limit: 30000, rate: 41.8 },
+    { limit: 50000, rate: 44.0 },
+    { limit: 100000, rate: 46.2 },
+    { limit: Infinity, rate: 49.5 }
+  ];
+
+  // 총급여 → 근로소득공제 (간이 계산)
+  function workIncomeDeduction(salary) {
+    if (salary <= 500) return salary * 0.7;
+    if (salary <= 1500) return 350 + (salary - 500) * 0.4;
+    if (salary <= 4500) return 750 + (salary - 1500) * 0.15;
+    if (salary <= 10000) return 1200 + (salary - 4500) * 0.05;
+    return 1475 + (salary - 10000) * 0.02;
+  }
+
+  // 한계세율 추정 (단순화: 인적공제 150만 가정)
+  function getMarginalRate(salary) {
+    const workDed = workIncomeDeduction(salary);
+    const taxableBase = Math.max(0, salary - workDed - 150);
+    for (const b of taxBrackets) {
+      if (taxableBase <= b.limit) return b.rate;
+    }
+    return 49.5;
+  }
+
+  // 국민성장펀드 공제율 (총급여 기준)
+  function getDeductionRate(salary) {
+    if (salary <= 3000) return 0.40;
+    if (salary <= 5000) return 0.20;
+    if (salary <= 7000) return 0.10;
+    return 0;
+  }
+
+  function fmt(n) {
+    if (n === 0) return '0원';
+    if (Math.abs(n) >= 10000) return (n/10000).toFixed(2) + '억원';
+    return n.toLocaleString() + '만원';
+  }
+
+  function calc() {
+    const salary = +document.getElementById('salary').value || 0;
+    const inv = +document.getElementById('investment').value || 0;
+
+    const dedRate = getDeductionRate(salary);
+    const marginal = getMarginalRate(salary);
+
+    // 소득공제액 (연 최대 600만원으로 가정 - 1,800만/3년)
+    const annualMaxDeduction = 600;
+    const rawDeduction = inv * dedRate;
+    const deduction = Math.min(rawDeduction, annualMaxDeduction);
+    const taxSaving = deduction * marginal / 100;
+    const effReturn = inv > 0 ? (taxSaving / inv * 100) : 0;
+
+    // 3년
+    const total3y = inv * 3;
+    const totalSaving3y = taxSaving * 3;
+    const ratio3y = total3y > 0 ? (totalSaving3y / total3y * 100) : 0;
+
+    document.getElementById('deduction').textContent = fmt(deduction);
+    document.getElementById('deductionRate').textContent =
+      `공제율 ${(dedRate*100).toFixed(0)}%` +
+      (rawDeduction > annualMaxDeduction ? ` (연 한도 600만원 적용)` : '');
+    document.getElementById('marginalRate').textContent = marginal.toFixed(1) + '%';
+    document.getElementById('taxSaving').textContent = fmt(Math.round(taxSaving));
+    document.getElementById('effectiveReturn').textContent = effReturn.toFixed(2) + '%';
+    document.getElementById('total3y').textContent = fmt(total3y);
+    document.getElementById('totalSaving3y').textContent = fmt(Math.round(totalSaving3y));
+    document.getElementById('savingRatio3y').textContent = ratio3y.toFixed(2) + '%';
+
+    // 공제율 테이블
+    const brackets = [
+      { range: '~3,000만원', rate: '40%', limit: 3000 },
+      { range: '3,000~5,000만원', rate: '20%', limit: 5000 },
+      { range: '5,000~7,000만원', rate: '10%', limit: 7000 },
+      { range: '7,000만원 초과', rate: '❌ 제외', limit: Infinity }
+    ];
+    let html = '';
+    brackets.forEach(b => {
+      const active = (salary <= b.limit) && (b === brackets.find(x => salary <= x.limit));
+      html += `<tr class="${active ? 'highlight-row' : ''}">
+        <td>${b.range}</td><td>${b.rate}</td><td>${active ? '✅ 적용' : ''}</td></tr>`;
+    });
+    document.getElementById('bracketTable').innerHTML = html;
+
+    // 추천
+    let reco = '';
+    if (salary > 7000) {
+      reco = `❌ 총급여 ${salary.toLocaleString()}만원은 <strong>공제 대상이 아닙니다</strong> (7,000만원 초과). 다른 절세 상품을 고려해보세요.`;
+    } else if (dedRate === 0.40) {
+      const optimal = Math.min(annualMaxDeduction / dedRate, 4000);
+      reco = `🎯 <strong>최적 투자금액: 연 ${optimal.toLocaleString()}만원</strong> (월 ${Math.round(optimal/12).toLocaleString()}만원)<br>
+              → 연 ${(optimal * dedRate).toFixed(0)}만원 소득공제, 약 ${Math.round(optimal * dedRate * marginal / 100).toLocaleString()}만원 환급<br>
+              <br>📌 40% 공제율은 최고 구간! 한도(연 ${optimal.toLocaleString()}만원)까지 채우는 게 절세 효율 최대화입니다.`;
+    } else if (dedRate === 0.20) {
+      const optimal = Math.min(annualMaxDeduction / dedRate, 4000);
+      reco = `🎯 <strong>최적 투자금액: 연 ${optimal.toLocaleString()}만원</strong> (월 ${Math.round(optimal/12).toLocaleString()}만원)<br>
+              → 연 ${(optimal * dedRate).toFixed(0)}만원 소득공제, 약 ${Math.round(optimal * dedRate * marginal / 100).toLocaleString()}만원 환급<br>
+              <br>📌 20% 공제율. 한도(연 3,000만원)까지가 효율 최대 구간입니다.`;
+    } else if (dedRate === 0.10) {
+      const optimal = Math.min(annualMaxDeduction / dedRate, 4000);
+      reco = `🎯 <strong>최적 투자금액: 연 ${optimal.toLocaleString()}만원</strong><br>
+              → 연 ${(optimal * dedRate).toFixed(0)}만원 소득공제, 약 ${Math.round(optimal * dedRate * marginal / 100).toLocaleString()}만원 환급<br>
+              <br>📌 10% 공제율. 절세 효과가 제한적이니 펀드 자체의 수익성도 함께 고려하세요.`;
+    }
+    document.getElementById('recoText').innerHTML = reco;
+  }
+
+  document.getElementById('salary').addEventListener('input', calc);
+  document.getElementById('investment').addEventListener('input', calc);
+  calc();
+</script>
+</body>
+</html>
